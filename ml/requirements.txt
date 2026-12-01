@@ -9,7 +9,8 @@ numpy>=2.4.6
 pandas>=3.0.6
 joblib==1.6.0
 
-# 시세 적재 스크립트 (scripts/load_prices.py - Oracle)
-oracledb==26.1.0
+# 시세 적재 스크립트 (scripts/load_prices.py - MySQL)
+PyMySQL==1.2.4
+cryptography>=46
 python-dotenv==1.2.4
 

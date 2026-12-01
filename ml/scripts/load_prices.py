@@ -1,7 +1,7 @@
 """
-prices.csv (90,000행) -> Oracle daily_price 적재
+prices.csv (90,000행) -> MySQL daily_price 적재
 
-  준비:  back/sql/price.sql 로 테이블을 만들고, ml/.env 에 DB 접속 정보를 넣는다
+  준비:  back/sql/mysql/price.sql 로 테이블을 만들고, ml/.env 에 DB 접속 정보를 넣는다
   실행:  (ml 폴더에서)  (.venv) ..> python scripts\\load_prices.py
 
 강의 10_database/pipeline/load.py 와 같은 방식이다.
@@ -15,48 +15,50 @@ import time
 from pathlib import Path
 
 import pandas as pd
-import oracledb
+import pymysql
+from pymysql.cursors import DictCursor
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 CHUNK_SIZE = 5_000
+# CSV 컬럼명 (changeRate) -> MySQL 컬럼명 (change_rate)
 COLS = ["code", "date", "open", "high", "low", "close", "volume", "change", "changeRate"]
+DB_COLS = ["code", "date", "open", "high", "low", "close", "volume", "change", "change_rate"]
 
 def quote(c):
-    return f'"{c}"' if c in ("date", "change", "changeRate") else c
+    return f"`{c}`"  # date, change 는 MySQL 키워드/예약어라 백틱이 필요하다
 
-COL_SQL = ", ".join(quote(c) for c in COLS)
-MERGE_USING_SQL = ", ".join(f":{i+1} AS {quote(c)}" for i, c in enumerate(COLS))
+COL_SQL = ", ".join(quote(c) for c in DB_COLS)
+PLACEHOLDERS = ", ".join(["%s"] * len(DB_COLS))
+# (code, date) 유니크 키(uk_code_date)가 겹치면 UPDATE. VALUES(col) 은 8.0.20+ 에서 deprecated 이지만 8.4 에서 동작하고,
+# pymysql 의 executemany 가 여러 행을 한 번에 보내는 최적화를 쓸 수 있다.
 UPSERT = f"""
-    MERGE INTO daily_price dst
-    USING (SELECT {MERGE_USING_SQL} FROM dual) src
-    ON (dst.code = src.code AND dst."date" = src."date")
-    WHEN MATCHED THEN
-        UPDATE SET dst.open = src.open, dst.high = src.high, dst.low = src.low,
-                   dst.close = src.close, dst.volume = src.volume, 
-                   dst."change" = src."change", dst."changeRate" = src."changeRate"
-    WHEN NOT MATCHED THEN
-        INSERT ({COL_SQL})
-        VALUES (src.code, src."date", src.open, src.high, src.low, src.close, src.volume, src."change", src."changeRate")
+    INSERT INTO daily_price ({COL_SQL})
+    VALUES ({PLACEHOLDERS})
+    ON DUPLICATE KEY UPDATE
+        open = VALUES(open), high = VALUES(high), low = VALUES(low),
+        close = VALUES(close), volume = VALUES(volume),
+        `change` = VALUES(`change`), change_rate = VALUES(change_rate)
 """
 HOST = os.getenv("DB_HOST", '127.0.0.1')
-PORT = int(os.getenv("DB_PORT", 1521))
+PORT = int(os.getenv("DB_PORT", 3306))
 NAME = os.getenv("DB_NAME")
 USER = os.getenv("DB_USER")
 PASSWORD = os.getenv("DB_PASSWORD")
 
 def connect(autocommit=False):
-    conn = oracledb.connect(
-        user=USER, password=PASSWORD, dsn=f"{HOST}:{PORT}/{NAME}"
+    return pymysql.connect(
+        host=HOST, port=PORT, user=USER, password=PASSWORD, database=NAME,
+        charset="utf8mb4", autocommit=autocommit, cursorclass=DictCursor,
     )
-    conn.autocommit = autocommit
-    return conn
 
 
 def load(df):
-    rows = [tuple(r) for r in df[COLS].astype(object).itertuples(index=False)]
+    # NaN 은 SQL NULL 로 바꾼다 (pymysql 은 NaN 을 보낼 수 없다)
+    data = df[COLS].astype(object).where(df[COLS].notna(), None)
+    rows = [tuple(r) for r in data.itertuples(index=False)]
     conn = connect()
     start = time.perf_counter()
     try:
@@ -79,15 +81,10 @@ def verify(df):
     with conn.cursor() as cur:
         cur.execute("""
             SELECT COUNT(*) AS n, COUNT(DISTINCT code) AS codes, SUM(close) AS close_sum,
-                   TO_CHAR(MIN("date"), 'YYYY-MM-DD') AS min_d, TO_CHAR(MAX("date"), 'YYYY-MM-DD') AS max_d
+                   DATE_FORMAT(MIN(`date`), '%Y-%m-%d') AS min_d, DATE_FORMAT(MAX(`date`), '%Y-%m-%d') AS max_d
             FROM daily_price
         """)
-
-        # --- 조회 결과 컬럼 이름으로 데이터 접근을 위해 추가 ---
-        columns = [col[0].lower() for col in cur.description]
-        cur.rowfactory = lambda *args: dict(zip(columns, args))
-
-        db = cur.fetchone()
+        db = cur.fetchone()  # DictCursor 라 컬럼 이름(n, codes ...)으로 바로 접근한다
     conn.close()
 
     checks = {

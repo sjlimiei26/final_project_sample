@@ -19,7 +19,7 @@
         WHERE cm.comment_id = #{commentId}
     </select>
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="commentId" keyColumn="COMMENT_ID">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="commentId">
         INSERT INTO comments (post_id, member_id, content)
         VALUES (#{postId}, #{memberId}, #{content})
     </insert>

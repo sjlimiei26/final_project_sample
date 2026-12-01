@@ -1,13 +1,15 @@
 # final project sample - back
 
-Spring Boot 4 + MyBatis + Oracle (Java 17)
+Spring Boot 4 + MyBatis + MySQL 8.4 (Java 17)
 
 ## 사전 준비
 
-1. Oracle DB 테이블 생성 (`back/sql/` 순서대로 실행)
-   - `back/sql/init.sql` : `company`, `member`, `refresh_token` 테이블 및 기본 종목 데이터 생성
-   - `back/sql/board.sql` : `post`, `post_file`, `comments` 테이블 생성
-   - `back/sql/price.sql` : `daily_price` 테이블 생성
+1. MySQL DB 생성 후 테이블 생성 (`back/sql/mysql/` 순서대로 실행)
+   - `CREATE DATABASE <DB_NAME> DEFAULT CHARACTER SET utf8mb4;`
+   - `back/sql/mysql/init.sql` : `company`, `member`, `refresh_token` 테이블 및 기본 종목 데이터 생성
+   - `back/sql/mysql/board.sql` : `post`, `post_file`, `comments` 테이블 생성
+   - `back/sql/mysql/price.sql` : `daily_price` 테이블 생성
+   - (`back/sql/*.sql` 은 변환 전 Oracle 원본)
 2. `ml/scripts/load_prices.py` 로 시세 데이터 적재 (`daily_price`)
 3. DB 접속 정보 설정
 

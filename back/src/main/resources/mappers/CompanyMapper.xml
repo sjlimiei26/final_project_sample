@@ -5,10 +5,10 @@
 <mapper namespace="com.kh.back.company.mapper.CompanyMapper">
 
     <select id="findAll" resultType="CompanyDto">
-        SELECT code, name, sectorCode, sectorName, market, marketCap
+        SELECT code, name, sector_code, sector_name, market, market_cap
         FROM company
         ORDER BY code
-        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        LIMIT #{size} OFFSET #{offset}
     </select>
 
     <select id="countAll" resultType="int">
@@ -16,7 +16,7 @@
     </select>
 
     <select id="findByCode" resultType="CompanyDto">
-        SELECT code, name, sectorCode, sectorName, market, marketCap
+        SELECT code, name, sector_code, sector_name, market, market_cap
         FROM company
         WHERE code = #{code}
     </select>

@@ -16,8 +16,8 @@
         WHERE login_id = #{loginId}
     </select>
 
-    <!-- useGeneratedKeys: IDENTITY 로 만들어진 번호를 memberId 필드에 넣어 준다 -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="memberId" keyColumn="MEMBER_ID">
+    <!-- useGeneratedKeys: AUTO_INCREMENT 로 만들어진 번호를 memberId 필드에 넣어 준다 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="memberId">
         INSERT INTO member (login_id, password, nickname)
         VALUES (#{loginId}, #{password}, #{nickname})
     </insert>

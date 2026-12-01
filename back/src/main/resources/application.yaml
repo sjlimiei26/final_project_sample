@@ -8,10 +8,10 @@ spring:
       - optional:file:./.env[.properties]
       - optional:file:./back/.env[.properties]
   datasource:
-    url: jdbc:oracle:thin:@${DB_HOST:127.0.0.1}:${DB_PORT:1521}/${DB_NAME}
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME}?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Seoul
     username: ${DB_USER}
     password: ${DB_PASSWORD}
-    driver-class-name: oracle.jdbc.OracleDriver
+    driver-class-name: com.mysql.cj.jdbc.Driver
   # 파일 업로드 크기 제한
   servlet:
     multipart:

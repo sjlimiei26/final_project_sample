@@ -1,6 +1,6 @@
 # final project sample - ml
 
-Python 기반 시세 데이터 적재 스크립트(Oracle DB) 및 거래량 급증 예측 서버(FastAPI)
+Python 기반 시세 데이터 적재 스크립트(MySQL 8.4) 및 거래량 급증 예측 서버(FastAPI)
 
 ## 사전 준비
 
@@ -21,9 +21,9 @@ copy .env.example .env
 
 모든 명령어는 `ml` 폴더에서 실행한다.
 
-### 1) 일별 시세 데이터 적재 (`prices.csv` -> Oracle `daily_price`)
+### 1) 일별 시세 데이터 적재 (`prices.csv` -> MySQL `daily_price`)
 ```bash
-# back/sql/price.sql 로 테이블을 먼저 생성한 뒤 실행
+# back/sql/mysql/price.sql 로 테이블을 먼저 생성한 뒤 실행
 .venv\Scripts\python scripts\load_prices.py
 ```
 

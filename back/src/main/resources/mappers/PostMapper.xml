@@ -22,7 +22,7 @@
             </if>
         </where>
         ORDER BY p.post_id DESC
-        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        LIMIT #{size} OFFSET #{offset}
     </select>
 
     <select id="countAll" resultType="int">
@@ -50,7 +50,7 @@
         WHERE post_id = #{postId}
     </select>
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="postId" keyColumn="POST_ID">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="postId">
         INSERT INTO post (company_code, member_id, title, content)
         VALUES (#{companyCode}, #{memberId}, #{title}, #{content})
     </insert>

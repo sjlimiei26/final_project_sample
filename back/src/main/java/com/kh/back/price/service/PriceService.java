@@ -29,7 +29,7 @@ public class PriceService {
 
     /** 한 종목의 기간별 일별 시세 (날짜 오름차순). from/to 를 생략하면 전체 기간 */
     public List<PriceResponse> getDailyPrices(String code, LocalDate from, LocalDate to) {
-        // LocalDate.MIN/MAX 는 Oracle DATE 범위를 벗어나므로 넉넉한 실제 날짜로 대체
+        // LocalDate.MIN/MAX 는 MySQL DATETIME 범위(1000~9999년)를 벗어나므로 넉넉한 실제 날짜로 대체
         LocalDate start = from != null ? from : LocalDate.of(1900, 1, 1);
         LocalDate end = to != null ? to : LocalDate.of(9999, 12, 31);
         if (start.isAfter(end)) {
